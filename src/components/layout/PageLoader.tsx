@@ -2,100 +2,49 @@
 
 import { useEffect, useState } from "react";
 
+const FADE_DURATION = 300;
+const DISMISS_DELAY = 700;
+const LOAD_TIMEOUT = 6500;
+
 export default function PageLoader() {
-    const [progress, setProgress] = useState(0);
     const [isVisible, setIsVisible] = useState(true);
     const [isFading, setIsFading] = useState(false);
 
     useEffect(() => {
         let isMounted = true;
+        let dismissTimer: ReturnType<typeof setTimeout>;
         let hideTimer: ReturnType<typeof setTimeout>;
-        let safetyTimer: ReturnType<typeof setTimeout>;
 
-        const completeLoader = () => {
+        const hideLoader = () => {
             if (!isMounted) return;
-            setProgress(100);
             setIsFading(true);
-            // Match this delay with the CSS fade-out duration
             hideTimer = setTimeout(() => {
-                if (isMounted) {
-                    setIsVisible(false);
-                }
-            }, 500);
+                if (isMounted) setIsVisible(false);
+            }, FADE_DURATION);
         };
 
-        // Calculate progress based on fonts, document state, and loaded media elements
-        const calculateActualProgress = () => {
-            if (!isMounted) return;
-
-            const images = Array.from(document.images);
-            const loadedImages = images.filter((img) => img.complete).length;
-            const imageRatio =
-                images.length > 0 ? loadedImages / images.length : 1;
-
-            const stateWeight =
-                document.readyState === "complete"
-                    ? 1
-                    : document.readyState === "interactive"
-                      ? 0.55
-                      : 0.2;
-
-            // Weighted score between 0 and 92 until window load finishes
-            const weighted = Math.min(
-                92,
-                Math.round((stateWeight * 0.45 + imageRatio * 0.55) * 100),
-            );
-
-            setProgress((prev) => (weighted > prev ? weighted : prev));
+        const scheduleDismiss = () => {
+            clearTimeout(dismissTimer);
+            clearTimeout(hideTimer);
+            dismissTimer = setTimeout(hideLoader, DISMISS_DELAY);
         };
 
-        // Smoothly ease toward the target progress so numbers feel fluid
-        const ticker = setInterval(() => {
-            if (!isMounted) return;
-            calculateActualProgress();
-            setProgress((prev) => {
-                if (document.readyState === "complete") return 100;
-                const target = 88;
-                if (prev >= target) return prev;
-                const step = Math.max(1, Math.ceil((target - prev) * 0.12));
-                return Math.min(target, prev + step);
-            });
-        }, 80);
-
-        // Track individual image loads as they finish
-        const onMediaLoad = () => calculateActualProgress();
-        window.addEventListener("load", onMediaLoad, { capture: true });
-
-        // Wait for web fonts to finish loading
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(() => calculateActualProgress());
-        }
-
-        const handleWindowLoad = () => {
-            clearInterval(ticker);
-            completeLoader();
-        };
+        const onWindowLoad = () => scheduleDismiss();
 
         if (document.readyState === "complete") {
-            clearInterval(ticker);
-            completeLoader();
+            scheduleDismiss();
         } else {
-            window.addEventListener("load", handleWindowLoad, { once: true });
+            window.addEventListener("load", onWindowLoad, { once: true });
         }
 
-        // Fallback so users are never stuck on slow connections
-        safetyTimer = setTimeout(() => {
-            clearInterval(ticker);
-            completeLoader();
-        }, 6500);
+        const safetyTimer = setTimeout(hideLoader, LOAD_TIMEOUT);
 
         return () => {
             isMounted = false;
-            clearInterval(ticker);
+            clearTimeout(dismissTimer);
             clearTimeout(hideTimer);
             clearTimeout(safetyTimer);
-            window.removeEventListener("load", onMediaLoad, { capture: true });
-            window.removeEventListener("load", handleWindowLoad);
+            window.removeEventListener("load", onWindowLoad);
         };
     }, []);
 
@@ -103,40 +52,51 @@ export default function PageLoader() {
 
     return (
         <div
-            aria-label="Loading MŌRA"
             aria-busy={!isFading}
+            aria-label="Brewing your experience"
             role="status"
-            className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#190D06] px-6 text-white transition-opacity duration-500 ease-out ${
+            className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#190D06] px-6 text-white transition-opacity duration-300 ease-out ${
                 isFading ? "pointer-events-none opacity-0" : "opacity-100"
             }`}
         >
-            <div className="flex w-full max-w-xs flex-col items-center gap-5">
-                <span className="text-2xl font-black uppercase tracking-[0.28em] text-white sm:text-3xl">
-                    MŌRA
-                </span>
+            <div className="flex flex-col items-center gap-6">
+                <svg
+                    aria-hidden="true"
+                    className="coffee-loader-icon h-16 w-16 text-[#d8a477]"
+                    viewBox="0 0 64 64"
+                    fill="none"
+                >
+                    <path
+                        className="coffee-loader-steam"
+                        d="M22 17c-4-4 4-6 0-10m11 10c-4-4 4-6 0-10m11 10c-4-4 4-6 0-10"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeWidth="2.5"
+                    />
+                    <path
+                        d="M12 25h34v18a9 9 0 0 1-9 9H21a9 9 0 0 1-9-9V25Z"
+                        stroke="currentColor"
+                        strokeLinejoin="round"
+                        strokeWidth="2.5"
+                    />
+                    <path
+                        d="M46 30h3a7 7 0 0 1 0 14h-4"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2.5"
+                    />
+                    <path
+                        d="M8 56h45"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeWidth="2.5"
+                    />
+                </svg>
 
-                {/* Interactive progress bar driven by real asset/state milestones */}
-                <div className="w-full space-y-2">
-                    <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/15">
-                        <div
-                            className="h-full rounded-full bg-[#d8a477] transition-[width] duration-150 ease-out"
-                            style={{ width: `${progress}%` }}
-                        />
-                    </div>
-
-                    <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-white/70">
-                        <span>
-                            {progress < 40
-                                ? "Preparing roastery..."
-                                : progress < 80
-                                  ? "Steaming milk & shots..."
-                                  : "Finishing the pour..."}
-                        </span>
-                        <span className="font-semibold tabular-nums text-[#d8a477]">
-                            {progress}%
-                        </span>
-                    </div>
-                </div>
+                <p className="text-xs font-medium tracking-[0.16em] text-white/75 sm:text-sm">
+                    Brewing your experience
+                </p>
             </div>
         </div>
     );

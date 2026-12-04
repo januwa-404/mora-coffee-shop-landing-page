@@ -127,6 +127,33 @@ button {
 .reveal-up {
     animation: reveal-up 0.8s both;
 }
+.coffee-loader-icon {
+    animation: coffee-cup-brew 1.8s ease-in-out infinite;
+}
+.coffee-loader-steam {
+    transform-origin: center bottom;
+    animation: coffee-steam-rise 1.8s ease-in-out infinite;
+}
+@keyframes coffee-cup-brew {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0);
+    }
+    50% {
+        transform: translateY(-4px) rotate(-3deg);
+    }
+}
+@keyframes coffee-steam-rise {
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: translateY(2px);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-2px);
+    }
+}
 @keyframes reveal-up {
     from {
         opacity: 0;
