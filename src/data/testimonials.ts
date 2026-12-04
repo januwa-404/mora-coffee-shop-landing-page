@@ -31,19 +31,19 @@ export const testimonials: Testimonial[] = [
         detail: "Nugegoda · Regular guest",
     },
     {
-        id: "04",
+        id: "05",
         quote: "Cocoa No. 5 hits that sweet spot between rich chocolate and crisp espresso. It’s my go-to whenever I need a calm reset during the week.",
         name: "Nethmi Jayawardena",
         detail: "Nugegoda · Regular guest",
     },
     {
-        id: "05",
+        id: "06",
         quote: "Golden Hour has that warm, unhurried feel from the first sip to the last. It’s become my favourite Friday wind-down after long hours at the studio.",
         name: "Kasun Silva",
         detail: "Mount Lavinia · Weekend regular",
     },
     {
-        id: "06",
+        id: "07",
         quote: "Even when the place is buzzing, the service stays calm and attentive. Velvet Cloud is smooth without ever feeling heavy, especially on warmer afternoons.",
         name: "Dilini Bandara",
         detail: "Maharagama · Afternoon guest",
